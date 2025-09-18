@@ -1,0 +1,91 @@
+# Large dataset files
+*.zolca
+final_sih_datasets/processed_data/final_combined_lca_dataset.csv
+final_sih_datasets/
+
+# Other large files  
+*.zip
+*.tar.gz
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+.env
+.venv
+
+# IDE
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Windows system files and user directories
+*.dat
+*.log1
+*.log2
+*.ini
+OneDrive/
+AppData/
+Documents/
+Desktop/
+Videos/
+Pictures/
+Music/
+Downloads/
+Links/
+Contacts/
+Favorites/
+Searches/
+Saved Games/
+Application Data/
+Local Settings/
+My Documents/
+NetHood/
+PrintHood/
+Recent/
+SendTo/
+Start Menu/
+Templates/
+Cookies/
+
+# System hidden directories
+.*
+!.gitignore
+!.env.example
+
+# User profile files
+NTUSER.*
+ntuser.*
+
+# Jupyter notebooks (user data)
+*.ipynb
+
+# Cache and temp files
+npm-cache/
+.cache/
+.thumbnails/
+
+# Development tools
+.vscode/
+.claude/
+.cursor/
+.docker/
+
+# Python environments
+.anaconda/
+.conda/
+.ipython/
+.jupyter/
+.keras/
+.streamlit/
+
+# Node modules
+node_modules/
