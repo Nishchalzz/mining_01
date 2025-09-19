@@ -130,27 +130,27 @@ const PathwayComparisonPanel = ({ originalPredictions, formData, onSaveOptimized
     const energyChange = getChangePercentage(originalPredictions.energy_input_mj_kg, modifiedPredictions.energy_input_mj_kg)
 
     if (co2Change < -10) {
-      recommendations.push({ type: 'success', text: '✅ Excellent CO₂ reduction achieved!' })
+      recommendations.push({ type: 'success', text: 'Excellent CO₂ reduction achieved!' })
     } else if (co2Change > 10) {
-      recommendations.push({ type: 'warning', text: '⚠️ Consider reducing energy intensity or increasing renewable energy' })
+      recommendations.push({ type: 'warning', text: 'Consider reducing energy intensity or increasing renewable energy' })
     }
 
     if (energyChange < -15) {
-      recommendations.push({ type: 'success', text: '✅ Significant energy savings identified!' })
+      recommendations.push({ type: 'success', text: 'Significant energy savings identified!' })
     } else if (energyChange > 15) {
-      recommendations.push({ type: 'warning', text: '⚠️ Review process efficiency parameters' })
+      recommendations.push({ type: 'warning', text: 'Review process efficiency parameters' })
     }
 
     if (whatIfParams.recycled_content > 70) {
-      recommendations.push({ type: 'success', text: '✅ High recycled content promotes circular economy' })
+      recommendations.push({ type: 'success', text: 'High recycled content promotes circular economy' })
     } else {
-      recommendations.push({ type: 'info', text: '💡 Consider increasing recycled content for better sustainability' })
+      recommendations.push({ type: 'info', text: 'Consider increasing recycled content for better sustainability' })
     }
 
     if (whatIfParams.renewable_energy > 50) {
-      recommendations.push({ type: 'success', text: '✅ Good renewable energy integration' })
+      recommendations.push({ type: 'success', text: 'Good renewable energy integration' })
     } else {
-      recommendations.push({ type: 'info', text: '💡 Increase renewable energy share for lower carbon footprint' })
+      recommendations.push({ type: 'info', text: 'Increase renewable energy share for lower carbon footprint' })
     }
 
     return recommendations
@@ -210,7 +210,7 @@ const PathwayComparisonPanel = ({ originalPredictions, formData, onSaveOptimized
         borderRadius: '0.75rem',
         border: '1px solid #f59e0b'
       }}>
-        <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>⚠️</div>
+        <div style={{ fontSize: '3rem', marginBottom: '1rem' }}></div>
         <h3 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#92400e' }}>
           No Prediction Data Available
         </h3>
@@ -223,17 +223,87 @@ const PathwayComparisonPanel = ({ originalPredictions, formData, onSaveOptimized
 
   return (
     <div style={{ padding: '2rem', backgroundColor: 'white', borderRadius: '12px', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}>
-      <h2 style={{ fontSize: '1.875rem', fontWeight: 'bold', color: '#1f2937', marginBottom: '2rem' }}>
-        🔄 Pathway Comparison & What-If Analysis
-      </h2>
+      <div style={{ marginBottom: '2rem' }}>
+        <h2 style={{ fontSize: '1.875rem', fontWeight: 'bold', color: '#1f2937', marginBottom: '0.5rem' }}>
+          ⚖️ Pathway Optimization & Scenario Comparison
+        </h2>
+        <p style={{ fontSize: '1rem', color: '#6b7280', marginBottom: '1rem' }}>
+          Explore different scenarios by adjusting parameters below. See how changes impact your environmental footprint in real-time.
+        </p>
+
+        {/* Quick Action Buttons */}
+        <div style={{
+          display: 'flex',
+          gap: '0.75rem',
+          marginBottom: '1.5rem',
+          flexWrap: 'wrap'
+        }}>
+          <button
+            onClick={() => setWhatIfParams({
+              recycled_content: 80,
+              energy_efficiency_factor: 0.8,
+              transport_efficiency: 1.2,
+              renewable_energy: 90,
+              recycling_rate: 90,
+              process_efficiency: 1.3
+            })}
+            style={{
+              backgroundColor: '#10b981',
+              color: 'white',
+              border: 'none',
+              borderRadius: '0.5rem',
+              padding: '0.5rem 1rem',
+              fontSize: '0.875rem',
+              fontWeight: '600',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              transition: 'all 0.2s'
+            }}
+            onMouseOver={(e) => e.target.style.backgroundColor = '#059669'}
+            onMouseOut={(e) => e.target.style.backgroundColor = '#10b981'}
+          >
+            🌱 Best Practice Scenario
+          </button>
+          <button
+            onClick={() => setWhatIfParams({
+              recycled_content: formData?.recycled_content || 20,
+              energy_efficiency_factor: 1.0,
+              transport_efficiency: 1.0,
+              renewable_energy: 20,
+              recycling_rate: 70,
+              process_efficiency: 1.0
+            })}
+            style={{
+              backgroundColor: '#6b7280',
+              color: 'white',
+              border: 'none',
+              borderRadius: '0.5rem',
+              padding: '0.5rem 1rem',
+              fontSize: '0.875rem',
+              fontWeight: '600',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              transition: 'all 0.2s'
+            }}
+            onMouseOver={(e) => e.target.style.backgroundColor = '#4b5563'}
+            onMouseOut={(e) => e.target.style.backgroundColor = '#6b7280'}
+          >
+            🔄 Reset to Current
+          </button>
+        </div>
+      </div>
 
       {/* What-If Controls */}
       <div style={{ marginBottom: '2rem' }}>
-        <h3 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#1f2937', marginBottom: '1rem' }}>
-          🎛️ What-If Analysis Controls
+        <h3 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#1f2937', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          🎛️ Optimization Controls
         </h3>
         <p style={{ color: '#6b7280', marginBottom: '1.5rem' }}>
-          Adjust parameters below to see real-time impact changes:
+          Use the sliders below to explore different scenarios and see real-time impact on your environmental footprint:
         </p>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
@@ -299,7 +369,7 @@ const PathwayComparisonPanel = ({ originalPredictions, formData, onSaveOptimized
       {/* Real-time Comparison Chart */}
       <div style={{ marginBottom: '2rem' }}>
         <h3 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#1f2937', marginBottom: '1rem' }}>
-          📊 Real-Time Comparison
+          Real-Time Comparison
         </h3>
         <div style={{
           border: '1px solid #e5e7eb',
@@ -355,7 +425,7 @@ const PathwayComparisonPanel = ({ originalPredictions, formData, onSaveOptimized
 
         <div>
           <h3 style={{ fontSize: '1.125rem', fontWeight: '600', color: '#1f2937', marginBottom: '1rem' }}>
-            🎯 Modified Scenario
+            Modified Scenario
           </h3>
           {modifiedPredictions && (
             <div style={{ space: '0.75rem' }}>
@@ -412,7 +482,7 @@ const PathwayComparisonPanel = ({ originalPredictions, formData, onSaveOptimized
       {/* Recommendations */}
       <div style={{ marginBottom: '2rem' }}>
         <h3 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#1f2937', marginBottom: '1rem' }}>
-          💡 Optimization Recommendations
+          Optimization Recommendations
         </h3>
         <div style={{ display: 'grid', gap: '0.75rem' }}>
           {generateRecommendations().map((rec, index) => (

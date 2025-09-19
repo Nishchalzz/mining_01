@@ -27,10 +27,17 @@ const EnhancedInputForm = ({ onFormSubmit, loading = false }) => {
   })
 
   const [completionPercentage, setCompletionPercentage] = useState(0)
+  const [currentStep, setCurrentStep] = useState(1)
+  const [showHelp, setShowHelp] = useState({})
+  const [fieldErrors, setFieldErrors] = useState({})
+  const [isFormValid, setIsFormValid] = useState(false)
 
   const handleInputChange = (e) => {
     const { name, value, type } = e.target
     const processedValue = type === 'number' || type === 'range' ? parseFloat(value) || 0 : value
+
+    // Validate field
+    validateField(name, processedValue)
 
     const updatedFormData = {
       ...formData,
@@ -42,13 +49,69 @@ const EnhancedInputForm = ({ onFormSubmit, loading = false }) => {
   }
 
   const updateCompletionPercentage = (data) => {
+    const requiredFields = ['metal_type', 'company_type', 'state']
     const totalFields = Object.keys(data).length
     const filledFields = Object.values(data).filter(value =>
       value !== '' && value !== null && value !== undefined
     ).length
+    const requiredFilled = requiredFields.filter(field => data[field] !== '').length
 
     const percentage = (filledFields / totalFields) * 100
+    const requiredPercentage = (requiredFilled / requiredFields.length) * 100
+
     setCompletionPercentage(percentage)
+    setIsFormValid(requiredPercentage === 100)
+  }
+
+  const validateField = (name, value) => {
+    const errors = { ...fieldErrors }
+
+    if (['metal_type', 'company_type', 'state'].includes(name) && !value) {
+      errors[name] = 'This field is required'
+    } else if (name === 'energy_input_mj_kg' && value && (isNaN(value) || value < 0 || value > 200)) {
+      errors[name] = 'Energy input must be between 0-200 MJ/kg'
+    } else if (name === 'electricity_kwh_kg' && value && (isNaN(value) || value < 0 || value > 50)) {
+      errors[name] = 'Electricity input must be between 0-50 kWh/kg'
+    } else if (name === 'transport_distance' && value && (isNaN(value) || value < 0 || value > 2000)) {
+      errors[name] = 'Transport distance must be between 0-2000 km'
+    } else {
+      delete errors[name]
+    }
+
+    setFieldErrors(errors)
+    return Object.keys(errors).length === 0
+  }
+
+  const toggleHelp = (fieldName) => {
+    setShowHelp(prev => ({
+      ...prev,
+      [fieldName]: !prev[fieldName]
+    }))
+  }
+
+  const getFieldHelp = (fieldName) => {
+    const helpTexts = {
+      metal_type: 'Select the primary metal in your production process. This affects environmental impact calculations significantly.',
+      company_type: 'Choose your organization type. PSU data helps provide more accurate predictions for Indian companies.',
+      state: 'Select your production state. Regional factors like electricity grid mix affect carbon footprint.',
+      renewable_share: 'Percentage of renewable energy in your process. Higher values reduce carbon footprint.',
+      recycled_content_percent: 'Amount of recycled material used. Increases circularity score and reduces environmental impact.',
+      production_route: 'Primary uses virgin materials, Secondary uses recycled, Mixed combines both approaches.',
+      energy_source: 'Your primary energy source affects carbon intensity. Grid mix uses regional average.',
+      energy_input_mj_kg: 'Total energy required per kg of metal. Typical ranges: Aluminum 50-180 MJ/kg, Steel 20-30 MJ/kg.',
+      electricity_kwh_kg: 'Electrical energy per kg. Aluminum smelting typically requires 13-15 kWh/kg.',
+      transport_mode: 'Primary transportation method. Rail and ship have lower carbon footprints than trucks.',
+      transport_distance: 'Average distance for raw materials and finished products. Shorter distances reduce impact.',
+      end_of_life_option: 'How the metal is handled at end-of-life. Recycling has the lowest environmental impact.',
+      end_of_life_recycling_rate: 'Percentage recycled at end-of-life. Higher rates improve circularity metrics.',
+      location: 'Production country affects environmental factors and grid emission factors.',
+      company_size: 'Larger companies often have better resource efficiency and environmental controls.',
+      water_usage_l_kg: 'Water consumption per kg of metal. Typical ranges vary widely by process and metal type.',
+      co2_emissions_kg_kg: 'Direct CO2 emissions from the process (excluding electricity). Usually 0.5-3 kg CO2/kg metal.',
+      resource_efficiency: 'How efficiently you use raw materials (0=wasteful, 1=perfect efficiency).',
+      reuse_potential: 'How easily the metal can be reused without reprocessing (0=low, 1=high).'
+    }
+    return helpTexts[fieldName] || 'No help available for this field.'
   }
 
   const handleSubmit = (e) => {
@@ -86,20 +149,29 @@ const EnhancedInputForm = ({ onFormSubmit, loading = false }) => {
 
   return (
     <div style={{ padding: '2rem', backgroundColor: 'white', borderRadius: '12px', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.875rem', fontWeight: 'bold', color: '#1f2937', margin: 0 }}>
-          Process Parameter Input Form
-        </h2>
-        <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: '0.875rem', color: '#6b7280', marginBottom: '0.5rem' }}>
-            Form Completion: {completionPercentage.toFixed(1)}%
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
+        <div>
+          <h2 style={{ fontSize: '1.875rem', fontWeight: 'bold', color: '#1f2937', margin: 0, marginBottom: '0.5rem' }}>
+            🏭 Smart LCA Data Input
+          </h2>
+          <p style={{ fontSize: '1rem', color: '#6b7280', margin: 0 }}>
+            Fill what you know, AI will predict the rest
+          </p>
+        </div>
+        <div style={{ textAlign: 'right', minWidth: '220px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+            <span style={{ fontSize: '0.875rem', color: '#6b7280' }}>Form Completion:</span>
+            <span style={{ fontSize: '0.875rem', fontWeight: '600', color: getCompletionColor() }}>
+              {completionPercentage.toFixed(1)}%
+            </span>
           </div>
           <div style={{
             width: '200px',
             height: '8px',
             backgroundColor: '#e5e7eb',
             borderRadius: '4px',
-            overflow: 'hidden'
+            overflow: 'hidden',
+            marginBottom: '0.5rem'
           }}>
             <div style={{
               width: `${completionPercentage}%`,
@@ -108,12 +180,90 @@ const EnhancedInputForm = ({ onFormSubmit, loading = false }) => {
               transition: 'width 0.3s ease'
             }} />
           </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <div style={{
+              width: '8px',
+              height: '8px',
+              borderRadius: '50%',
+              backgroundColor: isFormValid ? '#059669' : '#dc2626'
+            }} />
+            <span style={{ fontSize: '0.75rem', color: isFormValid ? '#059669' : '#dc2626', fontWeight: '500' }}>
+              {isFormValid ? 'Ready to proceed' : 'Required fields missing'}
+            </span>
+          </div>
         </div>
       </div>
 
-      <p style={{ color: '#6b7280', marginBottom: '2rem' }}>
-        Enter your process details below. Leave fields blank to use AI prediction.
-      </p>
+      <div style={{
+        backgroundColor: '#f0f9ff',
+        border: '1px solid #0ea5e9',
+        borderRadius: '0.75rem',
+        padding: '1rem',
+        marginBottom: '2rem',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '0.75rem'
+      }}>
+        <div style={{ fontSize: '1.5rem' }}>💡</div>
+        <div>
+          <div style={{ fontWeight: '600', color: '#0c4a6e', marginBottom: '0.25rem' }}>Smart Input System</div>
+          <div style={{ color: '#075985', fontSize: '0.875rem', lineHeight: '1.4' }}>
+            <strong>Required:</strong> Metal Type, Company, State (marked with *) •
+            <strong>Optional:</strong> Process details for higher accuracy •
+            <strong>AI-Powered:</strong> Missing values automatically predicted
+          </div>
+        </div>
+      </div>
+
+      <div style={{
+        display: 'flex',
+        justifyContent: 'center',
+        marginBottom: '2rem',
+        borderBottom: '1px solid #e5e7eb'
+      }}>
+        {[1, 2, 3].map((step) => (
+          <div key={step} style={{
+            display: 'flex',
+            alignItems: 'center',
+            padding: '0.75rem 1.5rem',
+            cursor: 'pointer',
+            borderBottom: currentStep === step ? '3px solid #059669' : '3px solid transparent',
+            color: currentStep === step ? '#059669' : '#6b7280',
+            fontWeight: currentStep === step ? '600' : '500',
+            transition: 'all 0.2s'
+          }}
+          onClick={() => setCurrentStep(step)}
+          onMouseOver={(e) => {
+            if (currentStep !== step) {
+              e.target.style.color = '#374151'
+              e.target.style.backgroundColor = '#f9fafb'
+            }
+          }}
+          onMouseOut={(e) => {
+            if (currentStep !== step) {
+              e.target.style.color = '#6b7280'
+              e.target.style.backgroundColor = 'transparent'
+            }
+          }}>
+            <span style={{
+              width: '1.5rem',
+              height: '1.5rem',
+              borderRadius: '50%',
+              backgroundColor: currentStep === step ? '#059669' : '#d1d5db',
+              color: 'white',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '0.75rem',
+              fontWeight: 'bold',
+              marginRight: '0.5rem'
+            }}>{step}</span>
+            {step === 1 && 'Basic Info'}
+            {step === 2 && 'Process Details'}
+            {step === 3 && 'Advanced'}
+          </div>
+        ))}
+      </div>
 
       <form onSubmit={handleSubmit}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginBottom: '2rem' }}>
@@ -124,9 +274,39 @@ const EnhancedInputForm = ({ onFormSubmit, loading = false }) => {
             </h3>
 
             <div style={{ marginBottom: '1rem' }}>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', color: '#374151', marginBottom: '0.5rem' }}>
-                Metal Type
-              </label>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                <label style={{ fontSize: '0.875rem', fontWeight: '500', color: '#374151' }}>
+                  Metal Type *
+                </label>
+                <button
+                  type="button"
+                  onClick={() => toggleHelp('metal_type')}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '0.875rem',
+                    color: '#6b7280',
+                    padding: '0.25rem'
+                  }}
+                >
+                  ❓
+                </button>
+              </div>
+              {showHelp.metal_type && (
+                <div style={{
+                  backgroundColor: '#f0f9ff',
+                  border: '1px solid #0ea5e9',
+                  borderRadius: '0.375rem',
+                  padding: '0.75rem',
+                  fontSize: '0.75rem',
+                  color: '#075985',
+                  marginBottom: '0.5rem',
+                  lineHeight: '1.4'
+                }}>
+                  {getFieldHelp('metal_type')}
+                </div>
+              )}
               <select
                 name="metal_type"
                 value={formData.metal_type}
@@ -134,10 +314,11 @@ const EnhancedInputForm = ({ onFormSubmit, loading = false }) => {
                 style={{
                   width: '100%',
                   padding: '0.75rem',
-                  border: '1px solid #d1d5db',
+                  border: fieldErrors.metal_type ? '2px solid #dc2626' : '1px solid #d1d5db',
                   borderRadius: '0.5rem',
                   fontSize: '1rem',
-                  backgroundColor: 'white'
+                  backgroundColor: 'white',
+                  boxShadow: fieldErrors.metal_type ? '0 0 0 3px rgba(220, 38, 38, 0.1)' : 'none'
                 }}
               >
                 <option value="">Select Metal Type</option>
@@ -148,6 +329,11 @@ const EnhancedInputForm = ({ onFormSubmit, loading = false }) => {
                 <option value="zinc">Zinc</option>
                 <option value="lead">Lead</option>
               </select>
+              {fieldErrors.metal_type && (
+                <div style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.25rem' }}>
+                  {fieldErrors.metal_type}
+                </div>
+              )}
             </div>
 
             <div style={{ marginBottom: '1rem' }}>
@@ -172,9 +358,39 @@ const EnhancedInputForm = ({ onFormSubmit, loading = false }) => {
             </div>
 
             <div style={{ marginBottom: '1rem' }}>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', color: '#374151', marginBottom: '0.5rem' }}>
-                Company/PSU
-              </label>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                <label style={{ fontSize: '0.875rem', fontWeight: '500', color: '#374151' }}>
+                  Company/PSU *
+                </label>
+                <button
+                  type="button"
+                  onClick={() => toggleHelp('company_type')}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '0.875rem',
+                    color: '#6b7280',
+                    padding: '0.25rem'
+                  }}
+                >
+                  ❓
+                </button>
+              </div>
+              {showHelp.company_type && (
+                <div style={{
+                  backgroundColor: '#f0f9ff',
+                  border: '1px solid #0ea5e9',
+                  borderRadius: '0.375rem',
+                  padding: '0.75rem',
+                  fontSize: '0.75rem',
+                  color: '#075985',
+                  marginBottom: '0.5rem',
+                  lineHeight: '1.4'
+                }}>
+                  {getFieldHelp('company_type')}
+                </div>
+              )}
               <select
                 name="company_type"
                 value={formData.company_type}
@@ -182,10 +398,11 @@ const EnhancedInputForm = ({ onFormSubmit, loading = false }) => {
                 style={{
                   width: '100%',
                   padding: '0.75rem',
-                  border: '1px solid #d1d5db',
+                  border: fieldErrors.company_type ? '2px solid #dc2626' : '1px solid #d1d5db',
                   borderRadius: '0.5rem',
                   fontSize: '1rem',
-                  backgroundColor: 'white'
+                  backgroundColor: 'white',
+                  boxShadow: fieldErrors.company_type ? '0 0 0 3px rgba(220, 38, 38, 0.1)' : 'none'
                 }}
               >
                 <option value="">Select Company</option>
@@ -197,12 +414,47 @@ const EnhancedInputForm = ({ onFormSubmit, loading = false }) => {
                 <option value="HCL">HCL</option>
                 <option value="HZL">HZL</option>
               </select>
+              {fieldErrors.company_type && (
+                <div style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.25rem' }}>
+                  {fieldErrors.company_type}
+                </div>
+              )}
             </div>
 
             <div style={{ marginBottom: '1rem' }}>
-              <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: '500', color: '#374151', marginBottom: '0.5rem' }}>
-                State/Location
-              </label>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                <label style={{ fontSize: '0.875rem', fontWeight: '500', color: '#374151' }}>
+                  State/Location *
+                </label>
+                <button
+                  type="button"
+                  onClick={() => toggleHelp('state')}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '0.875rem',
+                    color: '#6b7280',
+                    padding: '0.25rem'
+                  }}
+                >
+                  ❓
+                </button>
+              </div>
+              {showHelp.state && (
+                <div style={{
+                  backgroundColor: '#f0f9ff',
+                  border: '1px solid #0ea5e9',
+                  borderRadius: '0.375rem',
+                  padding: '0.75rem',
+                  fontSize: '0.75rem',
+                  color: '#075985',
+                  marginBottom: '0.5rem',
+                  lineHeight: '1.4'
+                }}>
+                  {getFieldHelp('state')}
+                </div>
+              )}
               <select
                 name="state"
                 value={formData.state}
@@ -210,10 +462,11 @@ const EnhancedInputForm = ({ onFormSubmit, loading = false }) => {
                 style={{
                   width: '100%',
                   padding: '0.75rem',
-                  border: '1px solid #d1d5db',
+                  border: fieldErrors.state ? '2px solid #dc2626' : '1px solid #d1d5db',
                   borderRadius: '0.5rem',
                   fontSize: '1rem',
-                  backgroundColor: 'white'
+                  backgroundColor: 'white',
+                  boxShadow: fieldErrors.state ? '0 0 0 3px rgba(220, 38, 38, 0.1)' : 'none'
                 }}
               >
                 <option value="">Select State</option>
@@ -228,6 +481,11 @@ const EnhancedInputForm = ({ onFormSubmit, loading = false }) => {
                 <option value="Andhra Pradesh">Andhra Pradesh</option>
                 <option value="Tamil Nadu">Tamil Nadu</option>
               </select>
+              {fieldErrors.state && (
+                <div style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.25rem' }}>
+                  {fieldErrors.state}
+                </div>
+              )}
             </div>
 
             <div style={{ marginBottom: '1rem' }}>
@@ -283,7 +541,7 @@ const EnhancedInputForm = ({ onFormSubmit, loading = false }) => {
             </div>
 
             <h4 style={{ fontSize: '1rem', fontWeight: '600', color: '#1f2937', marginBottom: '1rem', marginTop: '2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              ⚡ Energy Parameters
+              Energy Parameters
             </h4>
 
             <div style={{ marginBottom: '1rem' }}>
@@ -416,7 +674,7 @@ const EnhancedInputForm = ({ onFormSubmit, loading = false }) => {
             </div>
 
             <h4 style={{ fontSize: '1rem', fontWeight: '600', color: '#1f2937', marginBottom: '1rem', marginTop: '2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              ♻️ End-of-Life Management
+              End-of-Life Management
             </h4>
 
             <div style={{ marginBottom: '1rem' }}>
@@ -630,21 +888,24 @@ const EnhancedInputForm = ({ onFormSubmit, loading = false }) => {
         <div style={{ textAlign: 'center' }}>
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !isFormValid}
             style={{
-              backgroundColor: loading ? '#9ca3af' : '#059669',
+              backgroundColor: loading ? '#9ca3af' : (isFormValid ? '#059669' : '#dc2626'),
               color: 'white',
               padding: '1rem 2rem',
               fontSize: '1rem',
               fontWeight: '600',
               border: 'none',
               borderRadius: '0.5rem',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              transition: 'background-color 0.2s',
+              cursor: loading || !isFormValid ? 'not-allowed' : 'pointer',
+              transition: 'all 0.2s',
               display: 'flex',
               alignItems: 'center',
               gap: '0.5rem',
-              margin: '0 auto'
+              margin: '0 auto',
+              transform: isFormValid ? 'scale(1.05)' : 'scale(1)',
+              boxShadow: isFormValid ? '0 4px 12px rgba(0, 0, 0, 0.15)' : '0 2px 4px rgba(0, 0, 0, 0.1)',
+              opacity: isFormValid ? 1 : 0.7
             }}
             onMouseOver={(e) => {
               if (!loading) e.target.style.backgroundColor = '#047857'
@@ -667,10 +928,25 @@ const EnhancedInputForm = ({ onFormSubmit, loading = false }) => {
               </>
             ) : (
               <>
-                💾 Save Input Data
+                {isFormValid ? '🚀 Start AI Analysis' : '⚠️ Complete Required Fields'}
               </>
             )}
           </button>
+
+          {!isFormValid && (
+            <div style={{
+              marginTop: '1rem',
+              fontSize: '0.875rem',
+              color: '#dc2626',
+              textAlign: 'center',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.5rem'
+            }}>
+              ⚠️ Please fill all required fields (marked with *) to proceed
+            </div>
+          )}
         </div>
       </form>
 

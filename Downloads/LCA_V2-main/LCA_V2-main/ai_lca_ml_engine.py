@@ -292,26 +292,26 @@ def create_streamlit_interface():
 
     # Sidebar for model training
     with st.sidebar:
-        st.header("🤖 AI Model Status")
+        st.header("AI Model Status")
 
         if not ai_engine.is_trained:
             st.warning("Models not trained yet")
-            if st.button("🚀 Train AI Models"):
+            if st.button("Train AI Models"):
                 with st.spinner("Training models on 13k+ Indian LCA records..."):
                     results = ai_engine.train_models()
                     if results:
-                        st.success("✅ Models trained successfully!")
+                        st.success("Models trained successfully!")
                         for target, metrics in results.items():
                             st.write(f"{target}: R² = {metrics['r2']:.3f}")
         else:
-            st.success("✅ Models trained and ready")
+            st.success("Models trained and ready")
 
     # Main interface
     if ai_engine.is_trained:
         col1, col2 = st.columns([1, 1])
 
         with col1:
-            st.header("📊 Process Input")
+            st.header("Process Input")
 
             # Indian company selection
             company = st.selectbox(
@@ -362,7 +362,7 @@ def create_streamlit_interface():
                 'waste_recycling_rate': recycled_content * 0.9
             }
 
-            if st.button("🔬 Run LCA Analysis"):
+            if st.button("Run LCA Analysis"):
                 with st.spinner("AI analyzing process..."):
                     # Get AI predictions
                     predictions, confidences = ai_engine.predict_missing_values(input_data)
@@ -377,7 +377,7 @@ def create_streamlit_interface():
                     st.session_state.input_data = input_data
 
         with col2:
-            st.header("📈 LCA Results")
+            st.header("LCA Results")
 
             if 'lca_results' in st.session_state:
                 results = st.session_state.lca_results
@@ -385,7 +385,7 @@ def create_streamlit_interface():
                 circularity = st.session_state.circularity
 
                 # Display AI predictions
-                st.subheader("🤖 AI Predictions")
+                st.subheader("AI Predictions")
 
                 for param, value in results.items():
                     confidence = confidences.get(param, 0.8)
@@ -422,7 +422,7 @@ def create_streamlit_interface():
                             st.error("🔴")
 
                 # Circularity Analysis
-                st.subheader("♻️ Circular Economy Analysis")
+                st.subheader("Circular Economy Analysis")
 
                 current_score = circularity.get('current_circularity_score', 0)
                 max_potential = circularity.get('max_circularity_potential', 0.85)
@@ -436,7 +436,7 @@ def create_streamlit_interface():
                 # What-if scenario
                 if 'scenario_70_recycled' in circularity:
                     scenario = circularity['scenario_70_recycled']
-                    st.subheader("🎯 Scenario: 70% Recycled Content")
+                    st.subheader("Scenario: 70% Recycled Content")
 
                     col_a, col_b, col_c = st.columns(3)
                     with col_a:
@@ -460,15 +460,15 @@ def create_streamlit_interface():
                         )
 
                 # Blockchain verification (mock)
-                st.subheader("🔗 Blockchain Verification")
+                st.subheader("Blockchain Verification")
                 if recycled_content > 0:
-                    st.success(f"✅ Verified: {recycled_content}% recycled content authenticated on blockchain")
+                    st.success(f"Verified: {recycled_content}% recycled content authenticated on blockchain")
                     st.info("🏭 Source: Verified recycler network")
                 else:
-                    st.warning("⚠️ No recycled content to verify")
+                    st.warning("No recycled content to verify")
 
                 # Visualization
-                st.subheader("📊 Environmental Impact Comparison")
+                st.subheader("Environmental Impact Comparison")
 
                 # Create comparison chart
                 categories = ['Energy', 'CO₂', 'Water', 'Cost']
@@ -500,7 +500,7 @@ def create_streamlit_interface():
         st.info("👈 Please train the AI models first using the sidebar")
 
         # Show dataset preview
-        st.subheader("📊 Dataset Preview")
+        st.subheader("Dataset Preview")
         st.write("Our AI models will be trained on 13,187 real LCA records from:")
 
         col1, col2, col3 = st.columns(3)
@@ -512,7 +512,7 @@ def create_streamlit_interface():
             st.write("• Coal India")
 
         with col2:
-            st.write("**⚙️ Metals Covered:**")
+            st.write("**Metals Covered:**")
             st.write("• Steel (3,660 records)")
             st.write("• Aluminum (1,860 records)")
             st.write("• Copper (1,860 records)")

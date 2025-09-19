@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { jsPDF } from 'jspdf'
+import jsPDF from 'jspdf'
 import 'jspdf-autotable'
 
 const ReportGenerationPanel = ({ formData, predictions, confidences, optimizedScenario }) => {
@@ -68,20 +68,102 @@ const ReportGenerationPanel = ({ formData, predictions, confidences, optimizedSc
     return recommendations
   }
 
-  const generatePDFReport = () => {
-    setGenerating(true)
+  // Test function to verify PDF capabilities
+  const testPDFCapabilities = () => {
     try {
-      console.log('Starting PDF generation...')
-      console.log('jsPDF available:', typeof jsPDF)
+      console.log('Testing PDF capabilities...')
+
+      // Test jsPDF import
+      if (typeof jsPDF !== 'function') {
+        throw new Error('jsPDF not available')
+      }
+
+      // Create test document
+      const testDoc = new jsPDF()
+
+      // Test basic functionality
+      testDoc.text('Test', 10, 10)
+
+      // Test autoTable availability
+      if (typeof testDoc.autoTable !== 'function') {
+        throw new Error('autoTable plugin not available')
+      }
+
+      // Test autoTable functionality
+      testDoc.autoTable({
+        head: [['Test Column']],
+        body: [['Test Data']],
+        startY: 20
+      })
+
+      console.log('PDF capabilities test passed!')
+      alert('✅ PDF functionality test successful! jsPDF and autoTable are working correctly.')
+      return true
+    } catch (error) {
+      console.error('PDF capabilities test failed:', error)
+      alert(`❌ PDF functionality test failed: ${error.message}\n\nPlease refresh the page and try again.`)
+      return false
+    }
+  }
+
+  // Simple PDF generation for testing
+  const generateSimplePDFReport = () => {
+    try {
+      console.log('Generating simple test PDF...')
 
       const doc = new jsPDF()
-      console.log('jsPDF document created successfully')
-      console.log('autoTable available:', typeof doc.autoTable)
 
-      // Test if autoTable is available
+      // Basic content
+      doc.setFontSize(20)
+      doc.text('LCA Report Test', 20, 30)
+
+      doc.setFontSize(12)
+      doc.text('This is a test PDF to verify functionality.', 20, 50)
+      doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 20, 70)
+
+      // Test autoTable
+      if (typeof doc.autoTable === 'function') {
+        doc.autoTable({
+          head: [['Test Parameter', 'Test Value']],
+          body: [
+            ['PDF Generation', 'Working'],
+            ['AutoTable Plugin', 'Loaded'],
+            ['Date', new Date().toLocaleDateString()]
+          ],
+          startY: 90
+        })
+      }
+
+      doc.save('LCA_Test_Report.pdf')
+      alert('✅ Simple test PDF generated successfully!')
+
+    } catch (error) {
+      console.error('Simple PDF generation failed:', error)
+      alert(`❌ Simple PDF generation failed: ${error.message}`)
+    }
+  }
+
+  const generatePDFReport = async () => {
+    setGenerating(true)
+
+    try {
+      console.log('Starting PDF generation...')
+
+      // Test PDF capabilities first
+      if (!testPDFCapabilities()) {
+        throw new Error('PDF capabilities check failed. Please refresh the page and try again.')
+      }
+
+      // Create new PDF document
+      const doc = new jsPDF()
+      console.log('jsPDF document created successfully')
+
+      // Double-check autoTable is available
       if (typeof doc.autoTable !== 'function') {
         throw new Error('autoTable plugin not loaded. Please refresh the page and try again.')
       }
+
+      console.log('All PDF capabilities verified successfully')
       let yPosition = 20
       const pageHeight = doc.internal.pageSize.height
       const margin = 20
@@ -740,7 +822,31 @@ const ReportGenerationPanel = ({ formData, predictions, confidences, optimizedSc
     } catch (error) {
       console.error('Error generating PDF:', error)
       console.error('Error stack:', error.stack)
-      alert(`Error generating PDF report: ${error.message}. Please check the console for more details.`)
+
+      // Enhanced error handling with user-friendly messages
+      let userMessage = 'Error generating PDF report. '
+
+      if (error.message.includes('autoTable plugin not loaded')) {
+        userMessage += 'PDF plugin loading issue. Please refresh the page and try again.'
+      } else if (error.message.includes('jsPDF library not loaded')) {
+        userMessage += 'PDF library loading issue. Please refresh the page and try again.'
+      } else if (error.message.includes('Cannot read properties')) {
+        userMessage += 'Data processing error. Please ensure all required fields are completed.'
+      } else {
+        userMessage += error.message || 'Unknown error occurred.'
+      }
+
+      // Show user-friendly error dialog
+      const shouldRetry = window.confirm(
+        userMessage + '\n\nWould you like to try again? Click OK to retry or Cancel to dismiss.'
+      )
+
+      if (shouldRetry) {
+        // Retry after a short delay
+        setTimeout(() => {
+          generatePDFReport()
+        }, 1000)
+      }
     } finally {
       setGenerating(false)
     }
@@ -1091,6 +1197,25 @@ const ReportGenerationPanel = ({ formData, predictions, confidences, optimizedSc
         <h3 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#1f2937', marginBottom: '1rem' }}>
           Report Generation
         </h3>
+        <div style={{ marginBottom: '1rem' }}>
+          <button
+            onClick={testPDFCapabilities}
+            style={{
+              backgroundColor: '#3b82f6',
+              color: 'white',
+              padding: '0.5rem 1rem',
+              fontSize: '0.875rem',
+              fontWeight: '500',
+              border: 'none',
+              borderRadius: '0.375rem',
+              cursor: 'pointer',
+              marginBottom: '1rem'
+            }}
+          >
+            Test PDF Functionality
+          </button>
+        </div>
+
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
           <button
             onClick={generatePDFReport}

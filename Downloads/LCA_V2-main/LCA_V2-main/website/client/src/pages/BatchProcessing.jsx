@@ -35,7 +35,6 @@ const BatchProcessing = () => {
                 WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text'
               }}>
-                📊
               </div>
               <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '0.5rem' }}>
                 Multi-Format Support
@@ -75,7 +74,6 @@ const BatchProcessing = () => {
                 WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text'
               }}>
-                📈
               </div>
               <h3 style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '0.5rem' }}>
                 Comprehensive Results
@@ -101,7 +99,7 @@ const BatchProcessing = () => {
               borderRadius: '0.5rem',
               borderLeft: '4px solid #10b981'
             }}>
-              <strong>✅ Best Practices:</strong>
+              <strong>Best Practices:</strong>
               <ul style={{ margin: '0.5rem 0 0 1rem', color: '#059669' }}>
                 <li>Use consistent units across all entries</li>
                 <li>Validate data before uploading for better accuracy</li>
@@ -116,7 +114,7 @@ const BatchProcessing = () => {
               borderRadius: '0.5rem',
               borderLeft: '4px solid #f59e0b'
             }}>
-              <strong>⚠️ File Format Requirements:</strong>
+              <strong>File Format Requirements:</strong>
               <ul style={{ margin: '0.5rem 0 0 1rem', color: '#d97706' }}>
                 <li>CSV: Headers must include material, quantity, energy, transportation</li>
                 <li>JSON: Array of objects with id and input properties</li>

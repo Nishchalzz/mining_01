@@ -4,9 +4,10 @@ import EnhancedInputForm from '../components/EnhancedInputForm'
 import AIPredictionPanel from '../components/AIPredictionPanel'
 import EnhancedVisualizationDashboard from '../components/EnhancedVisualizationDashboard'
 import PathwayComparisonPanel from '../components/PathwayComparisonPanel'
-import ReportGenerationPanel from '../components/ReportGenerationPanel'
+import LCAReportPanel from '../components/LCAReportPanel'
 import LCACharts from '../components/LCACharts'
 import SankeyDiagram, { generateSankeyData } from '../components/SankeyDiagram'
+import BlockchainVerificationPanel from '../components/BlockchainVerificationPanel'
 
 const Dashboard = () => {
   const [lcaData, setLcaData] = useState(null)
@@ -66,18 +67,19 @@ const Dashboard = () => {
   }, [])
 
   const tabs = [
-    { key: 'input', label: '📝 Input Form', icon: '📝' },
-    { key: 'prediction', label: '🤖 AI Prediction', icon: '🤖' },
-    { key: 'visualizations', label: '📊 Visualizations', icon: '📊' },
-    { key: 'comparison', label: '🔄 Pathway Comparison', icon: '🔄' },
-    { key: 'reports', label: '📋 Reports', icon: '📋' }
+    { key: 'input', label: 'Input Form', icon: '📝', description: 'Enter process parameters' },
+    { key: 'prediction', label: 'AI Prediction', icon: '🤖', description: 'AI-powered analysis' },
+    { key: 'blockchain', label: 'Blockchain Verification', icon: '🔗', description: 'Verify on blockchain & issue credits' },
+    { key: 'visualizations', label: 'Visualizations', icon: '📊', description: 'Data visualization' },
+    { key: 'comparison', label: 'Pathway Comparison', icon: '⚖️', description: 'Compare scenarios' },
+    { key: 'reports', label: 'Reports', icon: '📄', description: 'Generate reports' }
   ]
 
   return (
     <div style={{ minHeight: '80vh', padding: '2rem 0' }}>
       <div className="container">
         <h1 className="text-4xl mb-8 text-center" style={{ fontWeight: 'bold' }}>
-          🔄 Enhanced AI-LCA Platform
+          Enhanced AI-LCA Platform
         </h1>
         <p className="text-xl mb-8 text-center" style={{ color: '#6b7280', maxWidth: '800px', margin: '0 auto 2rem auto' }}>
           Metallurgy & Mining - Production Ready System with Advanced AI/ML Features
@@ -88,46 +90,69 @@ const Dashboard = () => {
           display: 'flex',
           justifyContent: 'center',
           marginBottom: '2rem',
-          borderBottom: '1px solid #e5e7eb',
-          overflowX: 'auto'
+          overflowX: 'auto',
+          padding: '0 1rem'
         }}>
-          {tabs.map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              style={{
-                padding: '1rem 1.5rem',
-                border: 'none',
-                backgroundColor: activeTab === tab.key ? '#059669' : 'transparent',
-                color: activeTab === tab.key ? 'white' : '#6b7280',
-                borderBottom: activeTab === tab.key ? '3px solid #059669' : '3px solid transparent',
-                cursor: 'pointer',
-                fontSize: '1rem',
-                fontWeight: '500',
-                transition: 'all 0.2s',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                borderRadius: '0.5rem 0.5rem 0 0',
-                whiteSpace: 'nowrap'
-              }}
-              onMouseOver={(e) => {
-                if (activeTab !== tab.key) {
-                  e.target.style.backgroundColor = '#f3f4f6'
-                  e.target.style.color = '#374151'
-                }
-              }}
-              onMouseOut={(e) => {
-                if (activeTab !== tab.key) {
-                  e.target.style.backgroundColor = 'transparent'
-                  e.target.style.color = '#6b7280'
-                }
-              }}
-            >
-              <span style={{ fontSize: '1.25rem' }}>{tab.icon}</span>
-              {tab.label.replace(/^📝|^🤖|^📊|^🔄|^📋/, '').trim()}
-            </button>
-          ))}
+          <div style={{
+            display: 'flex',
+            backgroundColor: '#f8fafc',
+            borderRadius: '1rem',
+            padding: '0.5rem',
+            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+            border: '1px solid #e2e8f0'
+          }}>
+            {tabs.map((tab) => (
+              <button
+                key={tab.key}
+                onClick={() => setActiveTab(tab.key)}
+                style={{
+                  position: 'relative',
+                  padding: '1rem 1.5rem',
+                  border: 'none',
+                  backgroundColor: activeTab === tab.key ? '#059669' : 'transparent',
+                  color: activeTab === tab.key ? 'white' : '#64748b',
+                  cursor: 'pointer',
+                  fontSize: '0.875rem',
+                  fontWeight: activeTab === tab.key ? '600' : '500',
+                  transition: 'all 0.3s ease',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '0.25rem',
+                  borderRadius: '0.75rem',
+                  whiteSpace: 'nowrap',
+                  minWidth: '120px',
+                  textAlign: 'center',
+                  boxShadow: activeTab === tab.key ? '0 4px 8px rgba(5, 150, 105, 0.3)' : 'none',
+                  transform: activeTab === tab.key ? 'translateY(-2px)' : 'translateY(0)'
+                }}
+                onMouseOver={(e) => {
+                  if (activeTab !== tab.key) {
+                    e.currentTarget.style.backgroundColor = '#e2e8f0'
+                    e.currentTarget.style.color = '#475569'
+                    e.currentTarget.style.transform = 'translateY(-1px)'
+                  }
+                }}
+                onMouseOut={(e) => {
+                  if (activeTab !== tab.key) {
+                    e.currentTarget.style.backgroundColor = 'transparent'
+                    e.currentTarget.style.color = '#64748b'
+                    e.currentTarget.style.transform = 'translateY(0)'
+                  }
+                }}
+              >
+                <span style={{ fontSize: '1.5rem', marginBottom: '0.25rem' }}>{tab.icon}</span>
+                <span style={{ fontSize: '0.875rem', fontWeight: '600' }}>{tab.label}</span>
+                <span style={{
+                  fontSize: '0.6rem',
+                  opacity: 0.8,
+                  color: activeTab === tab.key ? 'rgba(255,255,255,0.8)' : '#94a3b8'
+                }}>
+                  {tab.description}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Tab Content */}
@@ -143,6 +168,13 @@ const Dashboard = () => {
             <AIPredictionPanel
               formData={formData}
               onPredictionComplete={handlePredictionComplete}
+            />
+          )}
+
+          {activeTab === 'blockchain' && (
+            <BlockchainVerificationPanel
+              formData={formData}
+              predictions={predictions}
             />
           )}
 
@@ -162,11 +194,10 @@ const Dashboard = () => {
           )}
 
           {activeTab === 'reports' && (
-            <ReportGenerationPanel
+            <LCAReportPanel
               formData={formData}
               predictions={predictions}
               confidences={confidences}
-              optimizedScenario={optimizedScenario}
             />
           )}
         </div>
@@ -187,48 +218,188 @@ const Dashboard = () => {
           </div>
         )}
 
-        {/* Progress Indicator */}
+        {/* Enhanced Progress Indicator */}
         <div style={{
           position: 'fixed',
           bottom: '2rem',
           right: '2rem',
           backgroundColor: 'white',
-          padding: '1rem',
-          borderRadius: '0.75rem',
-          boxShadow: '0 10px 25px rgba(0, 0, 0, 0.1)',
-          border: '1px solid #e5e7eb',
-          minWidth: '200px'
+          padding: '1.5rem',
+          borderRadius: '1rem',
+          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+          border: '1px solid #e2e8f0',
+          minWidth: '280px',
+          maxWidth: '320px'
         }}>
-          <h4 style={{ fontSize: '0.875rem', fontWeight: '600', color: '#374151', marginBottom: '0.5rem' }}>
-            Progress
-          </h4>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
+            <span style={{ fontSize: '1.25rem' }}>📊</span>
+            <h4 style={{ fontSize: '1rem', fontWeight: '600', color: '#1e293b', margin: 0 }}>
+              Analysis Progress
+            </h4>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            {/* Step 1 */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               <div style={{
-                width: '8px',
-                height: '8px',
+                width: '24px',
+                height: '24px',
                 borderRadius: '50%',
-                backgroundColor: Object.keys(formData).length > 0 ? '#059669' : '#d1d5db'
-              }} />
-              <span style={{ fontSize: '0.75rem', color: '#6b7280' }}>Input Form</span>
+                backgroundColor: Object.keys(formData).length > 0 ? '#059669' : '#e2e8f0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'white',
+                fontSize: '0.75rem',
+                fontWeight: '600',
+                flexShrink: 0
+              }}>
+                {Object.keys(formData).length > 0 ? '✓' : '1'}
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{
+                  fontSize: '0.875rem',
+                  fontWeight: Object.keys(formData).length > 0 ? '600' : '500',
+                  color: Object.keys(formData).length > 0 ? '#059669' : '#64748b',
+                  marginBottom: '0.125rem'
+                }}>
+                  Input Data Collection
+                </div>
+                <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+                  {Object.keys(formData).length > 0 ? 'Data entered successfully' : 'Fill process parameters'}
+                </div>
+              </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+
+            {/* Step 2 */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               <div style={{
-                width: '8px',
-                height: '8px',
+                width: '24px',
+                height: '24px',
                 borderRadius: '50%',
-                backgroundColor: predictions ? '#059669' : '#d1d5db'
-              }} />
-              <span style={{ fontSize: '0.75rem', color: '#6b7280' }}>AI Prediction</span>
+                backgroundColor: predictions ? '#059669' : '#e2e8f0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'white',
+                fontSize: '0.75rem',
+                fontWeight: '600',
+                flexShrink: 0
+              }}>
+                {predictions ? '✓' : '2'}
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{
+                  fontSize: '0.875rem',
+                  fontWeight: predictions ? '600' : '500',
+                  color: predictions ? '#059669' : '#64748b',
+                  marginBottom: '0.125rem'
+                }}>
+                  AI Prediction & LCA
+                </div>
+                <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+                  {predictions ? 'Analysis completed' : 'Run AI analysis'}
+                </div>
+              </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+
+            {/* Step 3 */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               <div style={{
-                width: '8px',
-                height: '8px',
+                width: '24px',
+                height: '24px',
                 borderRadius: '50%',
-                backgroundColor: predictions ? '#059669' : '#d1d5db'
-              }} />
-              <span style={{ fontSize: '0.75rem', color: '#6b7280' }}>Analysis Complete</span>
+                backgroundColor: (predictions && activeTab !== 'input' && activeTab !== 'prediction') ? '#059669' : '#e2e8f0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'white',
+                fontSize: '0.75rem',
+                fontWeight: '600',
+                flexShrink: 0
+              }}>
+                {(predictions && activeTab !== 'input' && activeTab !== 'prediction') ? '✓' : '3'}
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{
+                  fontSize: '0.875rem',
+                  fontWeight: (predictions && activeTab !== 'input' && activeTab !== 'prediction') ? '600' : '500',
+                  color: (predictions && activeTab !== 'input' && activeTab !== 'prediction') ? '#059669' : '#64748b',
+                  marginBottom: '0.125rem'
+                }}>
+                  Results & Reports
+                </div>
+                <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+                  {(predictions && activeTab !== 'input' && activeTab !== 'prediction') ? 'Exploring results' : 'View visualizations & reports'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Actions */}
+          <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid #f1f5f9' }}>
+            <div style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: '0.5rem' }}>Quick Actions:</div>
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <button
+                onClick={() => setActiveTab('input')}
+                style={{
+                  backgroundColor: activeTab === 'input' ? '#0ea5e9' : '#f1f5f9',
+                  color: activeTab === 'input' ? 'white' : '#64748b',
+                  border: 'none',
+                  borderRadius: '0.375rem',
+                  padding: '0.25rem 0.5rem',
+                  fontSize: '0.75rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s'
+                }}
+              >
+                📝
+              </button>
+              <button
+                onClick={() => setActiveTab('prediction')}
+                style={{
+                  backgroundColor: activeTab === 'prediction' ? '#0ea5e9' : '#f1f5f9',
+                  color: activeTab === 'prediction' ? 'white' : '#64748b',
+                  border: 'none',
+                  borderRadius: '0.375rem',
+                  padding: '0.25rem 0.5rem',
+                  fontSize: '0.75rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s'
+                }}
+              >
+                🤖
+              </button>
+              <button
+                onClick={() => setActiveTab('visualizations')}
+                style={{
+                  backgroundColor: activeTab === 'visualizations' ? '#0ea5e9' : '#f1f5f9',
+                  color: activeTab === 'visualizations' ? 'white' : '#64748b',
+                  border: 'none',
+                  borderRadius: '0.375rem',
+                  padding: '0.25rem 0.5rem',
+                  fontSize: '0.75rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s'
+                }}
+              >
+                📊
+              </button>
+              <button
+                onClick={() => setActiveTab('reports')}
+                style={{
+                  backgroundColor: activeTab === 'reports' ? '#0ea5e9' : '#f1f5f9',
+                  color: activeTab === 'reports' ? 'white' : '#64748b',
+                  border: 'none',
+                  borderRadius: '0.375rem',
+                  padding: '0.25rem 0.5rem',
+                  fontSize: '0.75rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s'
+                }}
+              >
+                📄
+              </button>
             </div>
           </div>
         </div>
